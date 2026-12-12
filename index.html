@@ -172,11 +172,14 @@
   #results{display:flex; flex-direction:column; gap:12px; padding-bottom:8px}
 
   .card{
-    background:var(--panel); border:1px solid var(--line);
+    background:var(--panel);
+    border-top:1px solid var(--line);
+    border-right:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    border-left:3px solid var(--pvo);
     border-radius:var(--radius); padding:16px;
     box-shadow:var(--shadow); position:relative;
     transition:border-color .2s;
-    border-left:3px solid var(--pvo);
   }
   .card:hover{border-color:var(--brand); border-left-color:var(--pvo)}
   .card.highlight{border-color:var(--brand); box-shadow:0 0 0 2px var(--accent), var(--shadow); border-left-color:var(--brand)}
@@ -360,7 +363,7 @@
       </div>
       <div>
         <div class="row-label">Экосистема проектов:</div>
-        <a href="https://prog815.github.io/" target="_blank" rel="noopener" title="Перейти на центральный хаб «Классик»">Центральный хаб «Классик»</a>
+        <a href="https://prog815.github.io/" title="Перейти на центральный хаб «Классик»">Центральный хаб «Классик»</a>
       </div>
       <div>
         <div class="row-label">Обсуждение проекта и обратная связь:</div>
@@ -610,6 +613,24 @@
   }
 
   function runSearch(){
+    // Перечитываем ?code= из URL при каждом вызове (поддержка программной смены URL)
+    var queryValue = String(els.q.value || '').trim();
+
+    if(!queryValue){
+      var urlParams = new URLSearchParams(window.location.search);
+      var codeParam = urlParams.get('code');
+      if(codeParam){
+        var found = DATA.filter(function(r){ return r.id === codeParam; });
+        if(found.length){
+          activeDeepLinkCode = codeParam;
+        } else {
+          activeDeepLinkCode = null;
+        }
+      } else {
+        activeDeepLinkCode = null;
+      }
+    }
+
     if(activeDeepLinkCode){
       view.list = DATA.filter(function(r){ return r.id === activeDeepLinkCode; });
     } else {
@@ -787,8 +808,12 @@
 
   var debTimer = null;
   els.q.addEventListener('input', function(){
-    activeDeepLinkCode = null;
-    clearCodeFromUrl();
+    var hasQuery = String(els.q.value || '').trim().length > 0;
+    if(hasQuery){
+      activeDeepLinkCode = null;
+      clearCodeFromUrl();
+    }
+    // При пустхом query не сбрасываем activeDeepLinkCode — runSearch перечитает ?code= из URL
     clearTimeout(debTimer);
     debTimer = setTimeout(runSearch, 180);
   });
